@@ -117,6 +117,15 @@ Pro každý základní tvar: kolikrát byl přečten, kolikrát přeložen a jes
 se počítá za přečtenou, když se z ní odejde tlačítkem „Další". Slova se pamatují zvlášť pro každý jazyk
 a jsou společná pro všechny knížky v zařízení.
 
+### Hledání
+- **V jedné knížce:** tlačítko 🔍 v liště čtení (nebo Nabídka → Hledat). Prvních 200 výskytů s kouskem
+  okolního textu; klepnutí skočí na stranu a nalezené slovo orámuje.
+- **Ve všech knížkách:** pole „Hledat v názvech i textu knížek" v knihovně. Nahoře zůstanou knížky, které
+  sedí názvem, pod nimi „V textu knížek": u každé knížky počet výskytů a prvních 5 míst. Klepnutí otevře
+  knížku na té straně, „Ukázat všechny výskyty v téhle knížce" ji otevře s hledáním v Nabídce.
+- Hledá se přesný řetězec bez ohledu na velikost písmen (ne podle základního tvaru, diakritika se nevynechává).
+  Text knížek je už načtený v paměti, takže se nic nového neindexuje. (Přidáno 8. 12. 2026.)
+
 ### Vzhled
 V Nabídce → Vzhled: barvy (podle systému, světlé, sépie, Živé, tmavé), písmo (Arial jako výchozí, systémové,
 patkové, strojopis; stejná nabídka jako v Rozcestníku a Bradbury 1000), velikost, řádkování a okraje. Volba
@@ -195,6 +204,9 @@ původní stránka, přejmenování, offline paměť, nahrání víc souborů na
 Překlad vedle (Chrome a Node, na textových souborech z Gutenbergu): párování, zvýraznění slov oběma směry,
 oprava, upozornění na špatný jazyk, mobilní rozložení, uložení po obnovení stránky.
 
+Hledání ve všech knížkách (8. 12., Chrome, dvě TXT knížky): výsledky, počty výskytů, skok na stranu
+s orámovaným slovem, „Ukázat všechny" a tlačítko 🔍.
+
 Čeština a noční režim (21. 11., Chrome): česká TXT knížka se otevře bez slovníku, klepnutí na slovo nic
 neotevře; v nočním režimu má snímek obrazovky zelenou i modrou složku nulovou (jen červená, max. 89 z 255
 při jasu 35 %); po obnovení stránky je noční režim vypnutý a jas zůstal uložený.
@@ -223,6 +235,7 @@ a latině.
 - Kreslené ilustrace v PDF (čáry, grafy) se v textu neukážou, jen přes „původní stránku".
 - Překlad je slovo po slovu, celé věty nepřekládá (celé věty ukáže jen překlad vedle, když je knížka v knihovně i přeložená).
 - Překlad vedle: slovo se v překladu najde jen tehdy, když jeho výklad ve slovníku obsahuje slovo, které překladatel použil; jinak se zvýrazní jen věta. U jazyka překladu „jiný“ se páruje jen podle jmen a délky vět (na Proměně i tak 95 % vět).
+- Hledání bere text přesně: „kocka" nenajde „kočka" a „went" nenajde „go".
 - Odhad základního tvaru se u angličtiny občas splete („tired" → „tire").
 - Když tvar odpovídá víc pádům, vypíšou se až tři možnosti; z věty se nepozná, která platí.
 - Složenina se rozloží jen tehdy, když slovník zná všechny její části.

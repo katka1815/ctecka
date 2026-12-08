@@ -162,17 +162,23 @@ body { background: var(--bg); color: var(--ink); font: 16px/1.4 var(--font, Aria
 #sheetBody { flex: 1; overflow: auto; padding: 0 12px 20px; }
 #sheetBody h4 { margin: 14px 0 6px; font-size: 14px; color: var(--muted); font-weight: 600; }
 #sheetBody .rowb { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-#sheetBody .item {
+#books .libhits { display: block; margin-top: 18px; }
+#books .libhits h3 { margin: 0 0 4px; font-size: 16px; }
+#books .libhits h4 { margin: 14px 0 4px; font-size: 15px; }
+#books .libhits h4 small { color: var(--muted); font-weight: 400; }
+#books .libhits .hint { padding: 0; }
+#books .libhits .more span { color: var(--accent); }
+#sheetBody .item, #books .libhits .item {
   display: flex; gap: 8px; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0;
   border-bottom: 1px solid var(--line); padding: 8px 2px; cursor: pointer; align-items: baseline;
 }
 #sheetBody .item.cur { font-weight: 600; }
-#sheetBody .item span { flex: 1; overflow-wrap: anywhere; white-space: pre-wrap; }
-#sheetBody .item small { color: var(--muted); }
+#sheetBody .item span, #books .libhits .item span { flex: 1; overflow-wrap: anywhere; white-space: pre-wrap; }
+#sheetBody .item small, #books .libhits .item small { color: var(--muted); }
 #sheetBody .item em { display: block; color: var(--accent); font-style: normal; font-size: 14px; }
 #sheetBody div.item { cursor: default; }
 #sheetBody .go { display: flex; gap: 8px; flex: 1; text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; padding: 0; }
-#sheetBody mark { background: color-mix(in srgb, var(--mark) 50%, transparent); color: inherit; }
+#sheetBody mark, #books .libhits mark { background: color-mix(in srgb, var(--mark) 50%, transparent); color: inherit; }
 
 /* označený text a jeho překlad */
 #selbar {

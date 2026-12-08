@@ -4,11 +4,11 @@
   'use strict';
   const A = window.App, $ = A.$, esc = A.esc;
   const el = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
-  const pageText = i => (A.book.pages[i] || '').split(A.H).join('');
+  const pageText = (i, b = A.book) => (b.pages[i] || '').split(A.H).join('');
   const keepScroll = () => A.renderPage(A.book.pos.scroll);
 
   // ---------- prvky stránky ----------
-  $('fontMinus').before(el('<button id="menu" class="btn" title="Obsah, hledání, záložky, vzhled">☰ Nabídka</button>'));
+  $('fontMinus').before(el('<button id="find" class="btn" title="Hledat v knížce" aria-label="Hledat v knížce">🔍</button>'), el('<button id="menu" class="btn" title="Obsah, hledání, záložky, vzhled">☰ Nabídka</button>'));
   $('pageCount').parentElement.after(el('<span id="progress" class="lang"></span>'));
   document.querySelector('#popup .pw').append(el('<button id="pSpeak" class="btn small" title="Přečíst nahlas">🔊</button>'));
   $('print').before(el('<button id="cardsOpen" class="btn">Zkoušet</button>'), el('<button id="anki" class="btn" title="Soubor, který jde nahrát do Anki nebo Quizletu">Export</button>'));
@@ -130,6 +130,7 @@
   const openSheet = t => { if (t) tab = t; $('sheet').hidden = false; A.hidePopup(); drawTab(); };
   const closeSheet = () => { $('sheet').hidden = true; };
   $('menu').onclick = () => openSheet();
+  $('find').onclick = () => openSheet('search');
   $('sheetClose').onclick = closeSheet;
   $('tabs').onclick = e => { const t = e.target.dataset.t; if (t) { tab = t; drawTab(); } };
 
@@ -139,16 +140,49 @@
     if (page === A.book.pos.page) keepScroll(); else A.goTo(page);
   }
 
-  function searchBook(q) {
+  function searchBook(q, b = A.book, max = 200) {
     const out = [], needle = q.toLowerCase();
-    for (let i = 0; i < A.book.pages.length && out.length < 200; i++) {
-      const t = pageText(i).replace(/\n/g, ' '), low = t.toLowerCase();
-      for (let at = low.indexOf(needle); at >= 0 && out.length < 200; at = low.indexOf(needle, at + needle.length)) {
+    for (let i = 0; i < b.pages.length && out.length < max; i++) {
+      const t = pageText(i, b).replace(/\n/g, ' '), low = t.toLowerCase();
+      for (let at = low.indexOf(needle); at >= 0 && out.length < max; at = low.indexOf(needle, at + needle.length)) {
         out.push({ page: i, before: t.slice(Math.max(0, at - 40), at), hit: t.slice(at, at + q.length), after: t.slice(at + q.length, at + q.length + 50) });
       }
     }
     return out;
   }
+  const hitHtml = r => `<span>…${esc(r.before)}<mark>${esc(r.hit)}</mark>${esc(r.after)}…</span><small>${r.page + 1}</small>`;
+  // 1 výskyt, 2–4 výskyty, 5 výskytů
+  const vyskytu = n => n + (n === 1 ? ' výskyt' : n >= 2 && n <= 4 ? ' výskyty' : ' výskytů');
+
+  // ---------- hledání ve všech knížkách (knihovna) ----------
+  // Pod knížkami, které sedí názvem, ukáže místa v textu všech knížek; klepnutí otevře knížku na té straně.
+  let libTimer = 0;
+  A.hooks.library = () => { clearTimeout(libTimer); libTimer = setTimeout(libHits, 250); };
+  function libHits() {
+    const q = $('libSearch').value.trim(), ul = $('books');
+    ul.querySelectorAll('.libhits').forEach(x => x.remove());
+    if (q.length < 2) return;
+    const li = el('<li class="libhits"></li>');
+    const PER = 5;
+    let html = '';
+    for (const b of A.allBooks) {
+      const res = searchBook(q, b, 1000);
+      if (!res.length) continue;
+      html += `<h4>${esc(b.title)} <small>${res.length >= 1000 ? 'přes 1000 výskytů' : vyskytu(res.length)}</small></h4>` +
+        res.slice(0, PER).map(r => `<button class="item" data-id="${esc(String(b.id)).replace(/"/g, '&quot;')}" data-page="${r.page}">${hitHtml(r)}</button>`).join('') +
+        (res.length > PER ? `<button class="item more" data-id="${esc(String(b.id)).replace(/"/g, '&quot;')}" data-all="1"><span>Ukázat všechny výskyty v téhle knížce</span></button>` : '');
+    }
+    li.innerHTML = `<h3>V textu knížek</h3>` + (html || '<p class="hint">V textu žádné knížky jsem „' + esc(q) + '“ nenašla.</p>');
+    ul.append(li);
+  }
+  $('books').addEventListener('click', async e => {
+    const it = e.target.closest('.libhits .item');
+    if (!it) return;
+    const b = A.allBooks.find(x => String(x.id) === it.dataset.id), q = $('libSearch').value.trim();
+    if (!b) return;
+    await A.openBook(b);
+    if (it.dataset.all) { query = q; openSheet('search'); } else jump(+it.dataset.page, q);
+  });
 
   function drawTab() {
     if ($('sheet').hidden) return;
@@ -166,7 +200,7 @@
         if (query.length < 2) { $('qOut').innerHTML = '<p class="hint">Napiš aspoň dvě písmena.</p>'; return; }
         const res = searchBook(query);
         $('qOut').innerHTML = `<p class="hint">${res.length >= 200 ? 'Prvních 200 výskytů' : 'Výskytů: ' + res.length}</p>` +
-          res.map(r => `<button class="item" data-page="${r.page}" data-q="1"><span>…${esc(r.before)}<mark>${esc(r.hit)}</mark>${esc(r.after)}…</span><small>${r.page + 1}</small></button>`).join('');
+          res.map(r => `<button class="item" data-page="${r.page}" data-q="1">${hitHtml(r)}</button>`).join('');
       };
       let timer = 0;
       $('q').oninput = () => { clearTimeout(timer); timer = setTimeout(run, 250); };

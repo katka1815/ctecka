@@ -394,6 +394,7 @@
       li.append(open, side);
       ul.append(li);
     }
+    if (App.hooks.library) App.hooks.library();
   }
 
   // ---------- čtení ----------
@@ -735,7 +736,7 @@
   // Co potřebují doplňky v more.js (hledání, záložky, vzhled, kartičky, záloha…).
   const App = window.App = {
     $, esc, byCode, H, hooks: {},
-    get book() { return book; }, get lang() { return lang; }, get words() { return words; },
+    get book() { return book; }, get lang() { return lang; }, get words() { return words; }, get allBooks() { return allBooks; }, openBook,
     setWords(w) { words = w; kvSet('words', words); },
     resolve, wkey, wordRec, saveWords, setKnown, remark, putBook, getBooks, kvGet, kvSet, fileGet, goTo, renderPage, showLibrary, show,
     hidePopup, placePopup, buildVocab, renderVocab, trHtml, glossHtml, savePos,
